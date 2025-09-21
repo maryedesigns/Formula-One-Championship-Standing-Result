@@ -1,50 +1,36 @@
-import { useState } from "react";
-import { TbArrowsSort } from "react-icons/tb";
+import { DataGrid } from "@mui/x-data-grid";
 
-export default function ConstructorsTable( {constructors }){
-    const [sortConfig, setSortConfig]= useState({ key: "position", direction:"asc"});
- 
-    const sortedConstructors = [...constructors].sort((a, b) => {
-        const { key, direction } = sortConfig;
-        let constructorA = a[key];
-        let constructorB = b[key];
+const columns = [
+  { field: "position", headerName: "Position", width: 100, sortable: true },
+  { field: "teamName", headerName: "Team Name", width: 250, sortable: false },
+  { field: "points", headerName: "Points", width: 100, sortable: true },
+  { field: "wins", headerName: "Wins", width: 100, sortable: true },
+  { field: "nationality", headerName: "Nationality", width: 150, sortable: false},
+];
 
-        if (constructorA < constructorB) return direction === "asc" ? -1 : 1;
-        if (constructorA > constructorB) return direction === "asc" ? 1 : -1;
-        return 0;
-    });
+export default function ConstructorsTable({ constructors }) {
+  const rows = constructors.map((c, index) => ({
+    id: index,
+    position: c.position,
+    teamName: c.team.teamName,
+    points: c.points,
+    wins: c.wins,
+    nationality: c.team.country,
+  }));
 
-    const requestSort = key => {
-        let direction = "asc";
-        if (sortConfig.key === key && sortConfig.direction === "asc"){
-            direction = "desc";
-        }
-        setSortConfig({ key, direction});
-    };
+  return (
+    <div style={{
+            display: "flex",
+            justifyContent: "center",
+        }}>
 
-    return (
-            <table className="w-full bg-white border rounded shadow">
-                <thead className="bg-gray-200">
-                    <tr>
-                        <th onClick={() => requestSort("position")}>Position <TbArrowsSort /></th>
-                        <th>Team Name</th>
-                        <th onClick={() => requestSort("points")}>Points <TbArrowsSort /></th>
-                        <th onClick={() => requestSort("wins")}>Wins <TbArrowsSort /></th>
-                        <th>Nationality</th>
-                    </tr>
-                </thead>
-
-                <tbody>
-                    {sortedConstructors.map(c => (
-                        <tr key={c.teamId} className="text-center border-t">
-                        <td>{c.position}</td>
-                        <td>{c.team.teamName}</td>
-                        <td>{c.points}</td>
-                        <td>{c.wins}</td>
-                        <td>{c.team.country}</td>
-                        </tr>
-                    ))}
-                </tbody>
-            </table>
-    );
+        <div style={{ height: 500, width: "fit-content" }}>
+            <DataGrid rows={rows} columns={columns} pageSize={10} sx={{
+                "& .MuiDataGrid-columnHeaderTitle": {
+                    fontWeight: "bold",
+                },
+            }} />
+        </div>
+    </div>
+  );
 }

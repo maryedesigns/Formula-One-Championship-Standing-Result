@@ -1,5 +1,5 @@
-
 import { useEffect, useState } from "react";
+import { Container, Paper, Typography } from "@mui/material";
 import ConstructorsTable from "../components/ConstructorsTable";
 
 export default function ConstructorsPage() {
@@ -8,29 +8,32 @@ export default function ConstructorsPage() {
   const [error, setError] = useState(null);
 
   useEffect(() => {
-    setLoading(true);
     fetch("https://f1api.dev/api/2025/constructors-championship")
       .then(res => {
-        if (!res.ok) throw new Error("Failed to fetch constructors data");
+        if (!res.ok) throw new Error("Failed to fetch drivers data");
         return res.json();
       })
       .then(data => {
-        setConstructors(data.constructors_championship);
+        setConstructors(data.constructors_championship || []);
         setLoading(false);
       })
       .catch(err => {
         setError(err.message);
         setLoading(false);
       });
-  }, []);
+    }, []);
 
-  if (loading) return <p className="text-gray-600">Loading constructors data...</p>;
-  if (error) return <p className="text-red-600">Error loading data, please contact admin...</p>;
+    if (loading) return <p className="text-gray-600">Loading constructors data...</p>;
+    if (error) return <p className="text-red-600">Error loading data, please contact admin...</p>;
 
   return (
-    <div>
-      <h1 className="justify-center font-bold mb-4">Constructors Championship Results</h1>
-      <ConstructorsTable constructors={constructors} />
-    </div>
+    <Container>
+      <Paper elevation={3} sx={{ padding: 3, marginTop: 1, textAlign: "center" }}>
+        <Typography variant="h4" gutterBottom>
+          Constructors Championship Results
+        </Typography>
+            <ConstructorsTable constructors={constructors} />
+      </Paper>
+    </Container>
   );
 }

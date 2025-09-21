@@ -1,74 +1,52 @@
-import { useState } from "react";
-import { TbArrowsSort } from "react-icons/tb";
+import {DataGrid } from "@mui/x-data-grid";
 
-function maskDOB(dob){
-    let parts;
+function maskDOB(dob) {
+  if (!dob) return "N/A";
 
-    // Format: DD/MM/YYYY
-    if (dob.includes("/")) {
-        parts = dob.split("/");
-        return `**/**/${parts[2]}`;
+  // Handle both "YYYY-MM-DD" and "DD/MM/YYYY"
+  const parts = dob.includes("-") ? dob.split("-") : dob.split("/");
 
-    // Format: YYYY-MM-DD
-    } else if (dob.includes("-")) {
-        parts = dob.split("-");
-        return `**/**/${parts[0]}`;
-    }
+  // If it's YYYY-MM-DD → year is [0], if it's DD/MM/YYYY → year is [2]
+  const year = dob.includes("-") ? parts[0] : parts[2];
 
-    return dob;
+  return `**/**/${year}`; // mask day & month, show only year
 }
 
-export default function DriversTable( {drivers }){
-    const [sortConfig, setSortConfig] = useState({ key: "position", direction: "asc"});
-   
-    const sortedDrivers = [...drivers].sort((a,b) => {
-        const { key, direction } = sortConfig;
-        let driverA = a[key];
-        let driverB = b[key];
+const columns = [
+    { field: "position", headerName: "Position", width: 100, sortable: true},
+    { field: "points", headerName: "Points", width: 100, sortable: true },
+    { field: "wins", headerName: "Wins", width: 100, sortable: true },
+    { field: "forename", headerName: "Forename", width: 150 , sortable: false},
+    { field: "surname", headerName: "Surname", width: 150, sortable: true },
+    { field: "dob", headerName: "Birthday", width: 150, sortable: false },
+    { field: "nationality", headerName: "Nationality", width: 150, sortable: false },
+];
 
-        if (driverA < driverB) return direction === "asc" ? -1 : 1;
-        if (driverA > driverB) return direction === "asc" ? 1 : -1;
-
-        return 0;
-    });
-
-    const requestSort = key => {
-        let direction = "asc";
-        if (sortConfig.key === key && sortConfig.direction === "asc"){
-            direction = "desc";
-        }
-        setSortConfig({ key, direction });
-    };
+export default function DriversTable({ drivers }) {
+    const rows = drivers.map((d, index) => ({
+        id: index,
+        position: d.position,
+        points: d.points,
+        wins: d.wins,
+        forename: d.driver?.name,
+        surname: d.driver?.surname,
+        dob: maskDOB(d.driver?.birthday),
+        nationality: d.driver?.nationality,
+    }));
 
     return (
-       <div className="flex justify-center">
-            <table>
-                <thead className="bg-gray-200">
-                    <tr>
-                        <th onClick={() => requestSort("position")}>Position <TbArrowsSort /></th>
-                        <th onClick={() => requestSort("points")}>Points <TbArrowsSort /></th>
-                        <th onClick={() => requestSort("wins")}>Wins <TbArrowsSort /></th>
-                        <th>Forename</th>
-                        <th onClick={() => requestSort("surname")}>Surname <TbArrowsSort /></th>
-                        <th>Date of birth</th>
-                        <th>Nationlity</th>
-                    </tr>
-                </thead>
+        <div style={{
+                display: "flex",
+                justifyContent: "center",
+            }}>
 
-                <tbody>
-                    {sortedDrivers.map(d => (
-                        <tr key={d.driverId}>
-                            <td>{d.position}</td>
-                            <td>{d.points}</td>
-                            <td>{d.wins}</td>
-                            <td>{d.driver.name}</td>
-                            <td>{d.driver.surname}</td>
-                            <td>{maskDOB(d.driver.birthday)}</td>
-                            <td>{d.driver.nationality}</td>
-                        </tr>
-                    ))}
-                </tbody>
-            </table>
+            <div style={{ height: 500, width: "fit-content", }}>
+                    <DataGrid rows={rows} columns={columns} pageSize={10} sx={{
+                        "& .MuiDataGrid-columnHeaderTitle": {
+                        fontWeight: "bold"
+                    },
+                }} />
+            </div>
         </div>
     );
 }
