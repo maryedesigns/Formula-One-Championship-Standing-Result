@@ -1,6 +1,6 @@
 import { BrowserRouter as Router, Routes, Route, Navigate } from "react-router-dom";
-import DriversPage from "./pages/DriversPage";
-import ConstructorsPage from "./pages/ConstructorsPage";
+import DriversPage from "./api/DriversPage";
+import ConstructorsPage from "./api/ConstructorsPage";
 import NavBar from "./components/NavBar";
 
 export default function App() {
