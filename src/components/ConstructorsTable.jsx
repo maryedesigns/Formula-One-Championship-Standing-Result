@@ -12,10 +12,10 @@ export default function ConstructorsTable({ constructors }) {
   const rows = constructors.map((c, index) => ({
     id: index,
     position: c.position,
-    teamName: c.team.teamName,
+    teamName: c.team?.teamName,
     points: c.points,
     wins: c.wins,
-    nationality: c.team.country,
+    nationality: c.team?.country,
   }));
 
   return (
